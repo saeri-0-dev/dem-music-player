@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Concept.MainWindow"
+        Title="Avalonia Player" Width="400" Height="450">
+
+    <StackPanel Margin="20" Spacing="15">
+        <TextBlock Text="Love" FontSize="20" FontWeight="Bold" />
+
+        <ListBox Name="TrackListBox" Height="200" />
+
+        <Button Name="PlayBtn" Content="> Play Selected"
+            HorizontalAlignment="Stretch"
+            Click="PlayBtn_Click"/>
+
+        <Separator />
+
+        <TextBlock Text="Playing track:" FontSize="14" Foreground="Gray" />
+        <TextBlock Name="HowPlayingText" Text="..." FontSize="18" FontWeight="Medium" Foreground="DodgerBlue" />
+    </StackPanel>
+
+</Window>
