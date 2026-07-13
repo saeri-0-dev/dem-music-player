@@ -1,9 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using System.Collections.ObjectModel;
 
 namespace Concept 
 {
-    class Track
+    public class Track
     {
         public string Title { get; set; }
         public string Artist { get; set; }
@@ -24,17 +25,20 @@ namespace Concept
 
     public partial class MainWindow : Window
     {
+        public ObservableCollection<Track> Tracks {get; set;}
+
         public MainWindow()
         {
             InitializeComponent();
 
-            var track1 = new Track("Bohemian Rhapsody", "Queen", 354);
-            var track2 = new Track("Hotel California", "Eagles", 390);
-            var track3 = new Track("Shape of My Heart", "Sting", 278);
+            Tracks = new ObservableCollection<Track>
+            {
+                new Track("Bohemian Rhapsody", "Queen", 354),
+                new Track("Hotel California", "Eagles", 390),
+                new Track("Shape of My Heart", "Sting", 278)  
+            };
 
-            TrackListBox.Items.Add(track1);
-            TrackListBox.Items.Add(track2);
-            TrackListBox.Items.Add(track3);
+            this.DataContext = this;
         }
 
         private void PlayBtn_Click(object? sender, RoutedEventArgs e)
