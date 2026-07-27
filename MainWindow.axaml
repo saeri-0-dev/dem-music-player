@@ -6,11 +6,15 @@
         x:Class="new_test.Views.MainWindow"
         x:DataType="local:MainWindow"
         Icon="/Assets/avalonia-logo.ico"
-        Title="new_test" Width="400" Height="500">
+        Title="new_test" Width="400" Height="700">
 
 
         <StackPanel Margin="20" Spacing="15">
             <TextBlock Text="Love" FontSize="15" FontWeight="Bold"/>
+            <TextBox Text="{Binding SearchQuery}" Watermark="Search Tracks..." FontSize="15" KeyDown="SearchBox_KeyDown"/>
+            <Button Name="SearchTrack" Content="Search"
+                HorizontalAlignment="Stretch"
+                Click="SearchBtn_Click"/>
             <ListBox Name="TrackListBox" Height="200" ItemsSource="{Binding Tracks}"/>
 
             <Button Name="PlayBtn" Content="> Playing" 

@@ -1,9 +1,12 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Microsoft.VisualBasic;
 using new_test.ViewModels;
 
@@ -39,6 +42,8 @@ namespace new_test.Views
     {
         public ObservableCollection<Track> Tracks { get; set; }
 
+        private List<Track> _allTracks;
+
         public event PropertyChangedEventHandler? PropertyChanged;
         private string _currentTrackName = "...";
         public string CurrentTrackName
@@ -56,6 +61,25 @@ namespace new_test.Views
             }
         }
 
+        private string _searchTrack = "";
+
+        public string SearchQuery
+        {
+            get
+            {
+                return _searchTrack;
+            }
+            set
+            {
+                _searchTrack = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SearchQuery)));
+
+                _searchTimer.Stop();
+                _searchTimer.Start();
+            }
+        }
+
+        private DispatcherTimer _searchTimer;
         private int _totalDuration = 0;
 
         public int TotalDuration
@@ -72,14 +96,88 @@ namespace new_test.Views
         {
             InitializeComponent();
 
-            Tracks = new ObservableCollection<Track>
+            _allTracks = new List<Track>
             {
                 new Track("Dispatare Youth", "Santigld", 350),
                 new Track("Melancholie", "Opfedolch", 345),
                 new Track("Void in Blue", "Glare", 456)
             };
 
+            Tracks = new ObservableCollection<Track>();
+            foreach (var track in _allTracks)
+            {
+                Tracks.Add(track);
+            }
+
             this.DataContext = this;
+
+            _searchTimer = new DispatcherTimer();
+            _searchTimer.Interval = TimeSpan.FromMilliseconds(400);
+            _searchTimer.Tick += (s, e) =>
+            {
+                _searchTimer.Stop();
+                FilterTracks();
+            };
+
+            CalculateTotal();
+        }
+
+        private void SearchBox_KeyDown(object ? sender, Avalonia.Input.KeyEventArgs e)
+        {
+            if (e.Key == Avalonia.Input.Key.Enter)
+            {
+                _searchTimer.Stop();
+                FilterTracks();
+            }
+        }
+
+        private void FilterTracks()
+        {
+            Tracks.Clear();
+            
+            if (string.IsNullOrWhiteSpace(SearchQuery) || SearchQuery == "...")
+            {
+                foreach (var track in _allTracks)
+                {
+                    Tracks.Add(track);
+                }
+            }
+            else
+            {
+                foreach (var track in _allTracks)
+                {
+                    if (track.Title.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)|| 
+                        track.Artist.ToLower().Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Tracks.Add(track);
+                    }
+                }
+            }
+
+            CalculateTotal();
+        }
+        private void SearchBtn_Click(object ? sender, RoutedEventArgs e)
+        {
+            Tracks.Clear();
+
+            if (string.IsNullOrWhiteSpace(SearchQuery) || SearchQuery == "...")
+            {
+                foreach (var track in _allTracks)
+                {
+                    Tracks.Add(track);
+                }
+            }
+            else
+            {
+                foreach (var track in _allTracks)
+                {
+                    if (track.Title.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) || 
+                        track.Artist.ToLower().Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Tracks.Add(track);
+                    }
+                }
+            }
 
             CalculateTotal();
         }
@@ -114,6 +212,7 @@ namespace new_test.Views
             if (TrackListBox.SelectedItem != null)
             {
                 var selectedTrack = (Track)TrackListBox.SelectedItem;
+                _allTracks.Remove(selectedTrack);
                 Tracks.Remove(selectedTrack);
                 CurrentTrackName = selectedTrack.DelTrack();
 
